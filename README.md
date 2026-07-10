@@ -30,6 +30,12 @@ Required environment variables:
 
 Google OAuth must allow the Auth.js callback URL for each environment, for example `http://localhost:3000/api/auth/callback/google` locally.
 
+## Authentication
+
+`/login` is the public sign-in page; all application pages require a session and redirect unauthenticated visitors there. Database-backed application sessions expire after 30 days and roll forward at most once per 24 hours during authenticated requests. This renews the application session only; it does not request or rotate Google OAuth refresh tokens.
+
+The proxy excludes APIs, including `/api/ai-advice`, so Route Handlers and Server Actions remain the authoritative authentication and ownership boundary. The AI route continues to return `401` without a session.
+
 ```bash
 docker compose up -d postgres
 cp .env.test.example .env.local
