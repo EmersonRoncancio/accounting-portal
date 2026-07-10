@@ -1,4 +1,4 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is a [Next.js](https://nextjs.org) personal finance planner backed by PostgreSQL through Drizzle ORM.
 
 ## Getting Started
 
@@ -16,7 +16,41 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local database and tests
+
+Production is expected to use hosted Neon PostgreSQL. Docker is only for local/test infrastructure.
+
+Required environment variables:
+
+- `DATABASE_URL`: PostgreSQL connection string.
+- `AUTH_SECRET`: Auth.js secret used to sign session data.
+- `AUTH_GOOGLE_ID`: Google OAuth client ID.
+- `AUTH_GOOGLE_SECRET`: Google OAuth client secret.
+- `GEMINI_API_KEY`: optional Gemini key for the AI guidance route.
+
+Google OAuth must allow the Auth.js callback URL for each environment, for example `http://localhost:3000/api/auth/callback/google` locally.
+
+```bash
+docker compose up -d postgres
+cp .env.test.example .env.local
+npm run dev
+```
+
+Verification commands:
+
+```bash
+npm test
+npm run test:integration
+npm run db:test:prepare
+npx playwright install chromium
+npm run test:e2e
+```
+
+The integration and Playwright flows use `TEST_DATABASE_URL`/`DATABASE_URL`, defaulting to the Docker Postgres URL in `.env.test.example`.
+
+## Legacy planner data
+
+Older local planner rows may not have an authenticated `user_id`. The application intentionally filters finance reads and mutations by the signed-in user ID, so unowned legacy rows are not shown to any authenticated user. Assign or archive those rows explicitly before enforcing `user_id` as non-null in a future migration.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

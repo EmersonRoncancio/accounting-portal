@@ -1,8 +1,43 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --surface-strong: #eef2ff;
+  --border: #dbe3ef;
+  --border-strong: #cbd5e1;
+  --muted: #64748b;
+  --primary: #4f46e5;
+  --primary-strong: #2563eb;
+  --primary-soft: #eef2ff;
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --risk: #d97706;
+  --risk-soft: #fffbeb;
+  --shadow: 0 24px 70px rgb(15 23 42 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f172a;
+    --foreground: #f8fafc;
+    --surface: #111827;
+    --surface-muted: #1e293b;
+    --surface-strong: #172554;
+    --border: #273449;
+    --border-strong: #334155;
+    --muted: #94a3b8;
+    --primary: #6366f1;
+    --primary-strong: #60a5fa;
+    --primary-soft: rgb(99 102 241 / 0.16);
+    --success: #34d399;
+    --success-soft: rgb(16 185 129 / 0.12);
+    --risk: #f59e0b;
+    --risk-soft: rgb(245 158 11 / 0.14);
+    --shadow: 0 28px 80px rgb(2 6 23 / 0.38);
+  }
 }
 
 @theme inline {
@@ -12,15 +47,20 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+::selection {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }

@@ -1,0 +1,7 @@
+.next/
+node_modules/
+.agents/
+.atl/
+coverage/
+playwright-report/
+AGENTS.md
