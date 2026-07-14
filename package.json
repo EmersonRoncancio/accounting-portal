@@ -15,12 +15,15 @@
     "test": "vitest run",
     "test:integration": "FINANCE_INTEGRATION_TESTS=1 vitest run features/finance/data/persistence.integration.test.ts",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "release:validate": "node scripts/release-validation.mjs",
+    "release:predeploy": "node scripts/release-validation.mjs --run-predeploy"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.2",
     "@google/generative-ai": "^0.24.1",
     "@neondatabase/serverless": "^1.1.0",
+    "@sentry/nextjs": "^10.65.0",
     "axios": "^1.18.1",
     "drizzle-orm": "^0.45.2",
     "next": "16.2.10",
