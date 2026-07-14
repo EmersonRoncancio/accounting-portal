@@ -1,11 +1,14 @@
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 
 import * as schema from "@/db/schema";
 
 export const defaultTestDatabaseUrl =
   "postgresql://accounting:accounting@127.0.0.1:54329/accounting_portal_test";
+
+const testDatabaseLockTimeout = "15s";
+const testDatabaseLockKey = 1919349609;
 
 export function getTestDatabaseUrl() {
   return (
@@ -24,6 +27,51 @@ export function createTestDatabase() {
   return {
     pool,
     db: drizzle(pool, { schema }),
+  };
+}
+
+export async function acquireTestDatabaseLock(mode: "exclusive" | "shared") {
+  const { pool } = createTestDatabase();
+  const operation =
+    mode === "exclusive" ? "pg_advisory_lock" : "pg_advisory_lock_shared";
+  const releaseOperation =
+    mode === "exclusive" ? "pg_advisory_unlock" : "pg_advisory_unlock_shared";
+  let client: PoolClient | undefined;
+
+  try {
+    client = await pool.connect();
+    await client.query(`SET lock_timeout = '${testDatabaseLockTimeout}'`);
+    await client.query(`SELECT ${operation}(${testDatabaseLockKey})`);
+  } catch (error) {
+    const acquisitionError =
+      error instanceof Error
+        ? error
+        : new Error("Unknown lock acquisition error");
+
+    try {
+      client?.release(acquisitionError);
+    } catch {
+      // pool.end() below still closes the dedicated pool if release fails.
+    }
+    try {
+      await pool.end();
+    } catch {
+      // Preserve the actionable acquisition error instead of a cleanup failure.
+    }
+
+    throw new Error(
+      `Unable to acquire the ${mode} E2E database lock within ${testDatabaseLockTimeout}. Another E2E run may be holding it; wait for that run to finish or stop its test process.`,
+      { cause: error },
+    );
+  }
+
+  return async () => {
+    try {
+      await client.query(`SELECT ${releaseOperation}(${testDatabaseLockKey})`);
+    } finally {
+      client.release();
+      await pool.end();
+    }
   };
 }
 
@@ -47,9 +95,12 @@ export async function prepareFinanceSchema(
   await db.execute(sql`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
   await db.execute(sql`
     DO $$ BEGIN
-      CREATE TYPE expense_status AS ENUM ('pending', 'paid');
+      CREATE TYPE expense_status AS ENUM ('pending', 'partial', 'paid');
     EXCEPTION WHEN duplicate_object THEN null;
     END $$;
+  `);
+  await db.execute(sql`
+    ALTER TYPE expense_status ADD VALUE IF NOT EXISTS 'partial'
   `);
   await db.execute(sql`
     DO $$ BEGIN
@@ -147,6 +198,12 @@ export async function prepareFinanceSchema(
     )
   `);
   await db.execute(sql`
+    ALTER TABLE planned_expenses
+      ADD COLUMN IF NOT EXISTS user_id text REFERENCES users(id) ON DELETE cascade,
+      ADD COLUMN IF NOT EXISTS debt_id uuid,
+      ADD COLUMN IF NOT EXISTS paid_amount_cents integer NOT NULL DEFAULT 0
+  `);
+  await db.execute(sql`
     CREATE TABLE IF NOT EXISTS debts (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
       user_id text REFERENCES users(id) ON DELETE cascade,
@@ -173,6 +230,12 @@ export async function prepareFinanceSchema(
       created_at timestamptz NOT NULL DEFAULT now(),
       updated_at timestamptz NOT NULL DEFAULT now()
     )
+  `);
+  await db.execute(sql`
+    ALTER TABLE debt_payments
+      ADD COLUMN IF NOT EXISTS user_id text REFERENCES users(id) ON DELETE cascade,
+      ADD COLUMN IF NOT EXISTS planned_expense_id uuid,
+      ADD COLUMN IF NOT EXISTS idempotency_key varchar(80)
   `);
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS planned_purchases (

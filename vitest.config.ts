@@ -7,7 +7,12 @@ export default defineConfig({
     },
   },
   test: {
+    allowOnly: false,
     environment: "node",
-    include: ["features/**/*.test.ts", "features/**/*.integration.test.ts"],
+    include: [
+      "features/**/*.test.ts",
+      "features/**/*.integration.test.ts",
+      "tests/helpers/**/*.test.ts",
+    ],
   },
 });

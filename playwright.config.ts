@@ -3,6 +3,7 @@ import { defineConfig } from "@playwright/test";
 import { getTestDatabaseUrl } from "./tests/helpers/test-database";
 
 export default defineConfig({
+  forbidOnly: true,
   testDir: "./tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",
   use: {
