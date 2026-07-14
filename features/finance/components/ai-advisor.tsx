@@ -16,10 +16,15 @@ export function AiAdvisor({ defaultMonth }: { defaultMonth?: string }) {
 
   async function onSubmit(values: AdviceForm) {
     setAnswer("Analizando el contexto de tu planificación...");
+    const payload = values.month
+      ? values
+      : {
+          question: values.question,
+        };
     const response = await fetch("/api/ai-advice", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(values),
+      body: JSON.stringify(payload),
     });
     const data = (await response.json()) as { advice?: string; error?: string };
     setAnswer(
@@ -28,11 +33,14 @@ export function AiAdvisor({ defaultMonth }: { defaultMonth?: string }) {
   }
 
   return (
-    <section className="rounded-[2rem] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow)]">
-      <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[var(--primary)]">
+    <section
+      id="ia"
+      className="scroll-mt-5 rounded-[var(--radius-card)] border bg-[var(--surface)] p-5 shadow-[var(--shadow)] sm:p-6"
+    >
+      <p className="text-title-accent text-sm font-semibold uppercase tracking-[0.24em]">
         Asistente prudente
       </p>
-      <h2 className="mt-3 text-2xl font-bold tracking-tight">
+      <h2 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-2xl font-semibold tracking-tight">
         Orientación de planificación con IA
       </h2>
       <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
@@ -44,26 +52,31 @@ export function AiAdvisor({ defaultMonth }: { defaultMonth?: string }) {
           Mes
           <input
             {...register("month")}
+            suppressHydrationWarning
             type="month"
-            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-[var(--foreground)] outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary-soft)]"
+            className="mt-1.5 min-h-11 w-full rounded-xl border bg-[var(--surface-muted)] px-3 text-[var(--foreground)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
           />
         </label>
         <label className="block text-sm font-medium text-[var(--muted)]">
           Pregunta
           <textarea
             {...register("question", { required: true })}
-            className="mt-1 min-h-28 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-[var(--foreground)] outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary-soft)]"
+            suppressHydrationWarning
+            className="mt-1.5 min-h-28 w-full rounded-xl border bg-[var(--surface-muted)] px-3 py-2 text-[var(--foreground)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
           />
         </label>
         <button
           disabled={formState.isSubmitting}
-          className="rounded-xl bg-[var(--primary)] px-4 py-2 font-semibold text-white shadow-lg shadow-blue-600/20 disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-[var(--primary)] px-4 font-semibold text-[#07130d] hover:bg-[var(--primary-strong)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           Consultar de forma segura
         </button>
       </form>
       {answer && (
-        <div className="mt-5 whitespace-pre-wrap rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4 text-sm leading-6 text-[var(--foreground)]">
+        <div
+          aria-live="polite"
+          className="mt-5 whitespace-pre-wrap rounded-xl border bg-[var(--surface-muted)] p-4 text-sm leading-6"
+        >
           {answer}
         </div>
       )}

@@ -36,6 +36,13 @@ export const recordDebtPaymentSchema = z.object({
   budgetId: z.uuid().optional(),
 });
 
+export const recordLinkedDebtPaymentSchema = z.object({
+  debtId: z.uuid(),
+  plannedExpenseId: z.uuid(),
+  amount: money,
+  idempotencyKey: z.string().trim().min(1).max(80),
+});
+
 export const createPurchaseSchema = z.object({
   name: z.string().trim().min(1).max(160),
   targetPrice: money,

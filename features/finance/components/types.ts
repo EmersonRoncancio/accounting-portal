@@ -1,5 +1,4 @@
-export type FinanceDashboardData = {
-  databaseReady: boolean;
+export type FinanceData = {
   budgets: Array<{
     id: string;
     month: string;
@@ -9,13 +8,17 @@ export type FinanceDashboardData = {
       paidCents: number;
       pendingCents: number;
       remainingCents: number;
+      unallocatedCents: number;
+      cashRemainingCents: number;
     };
     expenses: Array<{
       id: string;
       category: string;
       concept: string;
       amountCents: number;
-      status: "pending" | "paid";
+      paidAmountCents: number;
+      debtId: string | null;
+      status: "pending" | "partial" | "paid";
     }>;
   }>;
   debts: Array<{
@@ -26,6 +29,13 @@ export type FinanceDashboardData = {
     monthlyInstallmentCents: number;
     status: "active" | "paid";
     progress: number;
+    obligations: Array<{
+      id: string;
+      budgetId: string;
+      amountCents: number;
+      paidAmountCents: number;
+      status: "pending" | "partial" | "paid";
+    }>;
   }>;
   purchases: Array<{
     id: string;
@@ -37,4 +47,21 @@ export type FinanceDashboardData = {
   }>;
 };
 
-export type ActiveBudget = FinanceDashboardData["budgets"][number];
+export type ActiveBudget = FinanceData["budgets"][number];
+
+export type CategorySummary = {
+  label: string;
+  amountCents: number;
+  percentage: number;
+};
+export type PaymentSummary = {
+  paidCents: number;
+  pendingCents: number;
+  percentage: number;
+};
+export type BudgetHistoryItem = {
+  month: string;
+  incomeCents: number;
+  plannedCents: number;
+  remainingCents: number;
+};

@@ -1,4 +1,5 @@
 export const LOGIN_PATH = "/login";
+export const AUTHENTICATED_HOME_PATH = "/resumen";
 
 export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 export const SESSION_UPDATE_AGE_SECONDS = 24 * 60 * 60;

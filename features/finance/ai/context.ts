@@ -2,11 +2,11 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { getFinanceDashboard } from "../data/dashboard";
+import { getFinanceAdvisorContext } from "../data/dashboard";
 import { formatMoney } from "../domain/money";
 
 export async function buildPlannerContext(userId: string, month?: string) {
-  const dashboard = await getFinanceDashboard(userId);
+  const dashboard = await getFinanceAdvisorContext(userId);
   const budgets = month
     ? dashboard.budgets.filter((budget) => budget.month === month)
     : dashboard.budgets.slice(0, 3);

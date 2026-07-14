@@ -4,8 +4,16 @@ import {
 } from "../actions/purchases";
 import { formatMoney } from "../domain/money";
 import { currentBudgetMonth } from "../domain/month";
-import type { ActiveBudget, FinanceDashboardData } from "./types";
-import { Empty, Input, Panel, Select, Submit } from "./ui-primitives";
+import type { ActiveBudget, FinanceData } from "./types";
+import {
+  Empty,
+  HiddenInput,
+  Input,
+  Panel,
+  Select,
+  Submit,
+} from "./ui-primitives";
+import { ActionFeedbackForm } from "./action-feedback-form";
 
 const priorityLabels = {
   low: "Baja",
@@ -18,14 +26,18 @@ export function PurchasesSection({
   purchases,
 }: {
   activeBudget?: ActiveBudget;
-  purchases: FinanceDashboardData["purchases"];
+  purchases: FinanceData["purchases"];
 }) {
   return (
     <Panel
+      id="compras"
       title="Compras planificadas"
       description="Separá deseos de decisiones reales y convertí solo lo que entra en tu presupuesto."
     >
-      <form action={createPurchaseAction} className="grid gap-3 sm:grid-cols-2">
+      <ActionFeedbackForm
+        action={createPurchaseAction}
+        className="grid gap-3 sm:grid-cols-2"
+      >
         <Input label="Nombre" name="name" />
         <Input
           label="Precio objetivo"
@@ -50,12 +62,12 @@ export function PurchasesSection({
           defaultValue={currentBudgetMonth()}
         />
         <Submit>Planificar compra</Submit>
-      </form>
+      </ActionFeedbackForm>
       <div className="mt-5 space-y-3">
         {purchases.map((purchase) => (
           <div
             key={purchase.id}
-            className="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"
+            className="rounded-xl border bg-[var(--surface-muted)] p-4"
           >
             <div className="flex justify-between gap-3">
               <div>
@@ -70,14 +82,17 @@ export function PurchasesSection({
               </p>
             </div>
             {activeBudget && purchase.status === "planned" && (
-              <form action={convertPurchaseAction} className="mt-4">
-                <input type="hidden" name="purchaseId" value={purchase.id} />
-                <input type="hidden" name="budgetId" value={activeBudget.id} />
-                <input type="hidden" name="category" value="Lista de deseos" />
-                <button className="rounded-xl border border-[var(--success)] px-4 py-2 text-sm font-semibold text-[var(--success)] hover:bg-[var(--success-soft)]">
+              <ActionFeedbackForm
+                action={convertPurchaseAction}
+                className="mt-4"
+              >
+                <HiddenInput name="purchaseId" value={purchase.id} />
+                <HiddenInput name="budgetId" value={activeBudget.id} />
+                <HiddenInput name="category" value="Lista de deseos" />
+                <button className="min-h-11 rounded-xl border border-[var(--success)] px-4 text-sm font-semibold text-[var(--success)] hover:bg-[var(--success-soft)]">
                   Convertir en gasto
                 </button>
-              </form>
+              </ActionFeedbackForm>
             )}
           </div>
         ))}

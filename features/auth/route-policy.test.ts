@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  AUTHENTICATED_HOME_PATH,
   getApplicationPageAccess,
   isProxyExcludedPath,
   LOGIN_PATH,
@@ -11,7 +12,10 @@ import {
 describe("application route policy", () => {
   it("rejects unauthenticated private pages", () => {
     expect(getApplicationPageAccess("/", false)).toBe("redirect-to-login");
-    expect(getApplicationPageAccess("/planning", false)).toBe(
+    expect(getApplicationPageAccess("/planificacion", false)).toBe(
+      "redirect-to-login",
+    );
+    expect(getApplicationPageAccess("/resumen", false)).toBe(
       "redirect-to-login",
     );
   });
@@ -20,6 +24,7 @@ describe("application route policy", () => {
     expect(getApplicationPageAccess(LOGIN_PATH, false)).toBe("allow");
     expect(getApplicationPageAccess(LOGIN_PATH, true)).toBe("redirect-to-home");
     expect(getApplicationPageAccess("/login/", true)).toBe("redirect-to-home");
+    expect(AUTHENTICATED_HOME_PATH).toBe("/resumen");
   });
 
   it("excludes auth APIs and public assets from proxy protection", () => {

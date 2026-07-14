@@ -1,66 +1,114 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --surface-strong: #eef2ff;
-  --border: #dbe3ef;
-  --border-strong: #cbd5e1;
-  --muted: #64748b;
-  --primary: #4f46e5;
-  --primary-strong: #2563eb;
-  --primary-soft: #eef2ff;
-  --success: #059669;
-  --success-soft: #ecfdf5;
-  --risk: #d97706;
-  --risk-soft: #fffbeb;
-  --shadow: 0 24px 70px rgb(15 23 42 / 0.12);
+  color-scheme: dark;
+  --background: #0b0c10;
+  --foreground: #f4f6f8;
+  --surface: #16191e;
+  --surface-muted: #1d2128;
+  --surface-strong: #262c35;
+  --border: #303742;
+  --border-strong: #48525f;
+  --muted: #aeb7c3;
+  --action: #6db6ff;
+  --action-strong: #9dceff;
+  --action-soft: rgb(109 182 255 / 0.16);
+  --primary: var(--action);
+  --primary-strong: var(--action-strong);
+  --primary-soft: var(--action-soft);
+  --title-accent: #6db6ff;
+  --focus-ring: #b9dcff;
+  --success: #5fe3a4;
+  --success-soft: rgb(95 227 164 / 0.14);
+  --risk: #ffcb69;
+  --risk-soft: rgb(255 203 105 / 0.14);
+  --danger: #ff8f8f;
+  --danger-soft: rgb(255 143 143 / 0.14);
+  --shadow: 0 18px 44px rgb(0 0 0 / 0.28);
+  --radius-card: 1.125rem;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: light) {
   :root {
-    --background: #0f172a;
-    --foreground: #f8fafc;
-    --surface: #111827;
-    --surface-muted: #1e293b;
-    --surface-strong: #172554;
-    --border: #273449;
-    --border-strong: #334155;
-    --muted: #94a3b8;
-    --primary: #6366f1;
-    --primary-strong: #60a5fa;
-    --primary-soft: rgb(99 102 241 / 0.16);
-    --success: #34d399;
-    --success-soft: rgb(16 185 129 / 0.12);
-    --risk: #f59e0b;
-    --risk-soft: rgb(245 158 11 / 0.14);
-    --shadow: 0 28px 80px rgb(2 6 23 / 0.38);
+    color-scheme: light;
+    --background: #f4f7fb;
+    --foreground: #102033;
+    --surface: #ffffff;
+    --surface-muted: #e9f0f8;
+    --surface-strong: #dbe7f3;
+    --border: #c7d5e3;
+    --border-strong: #9fb4c9;
+    --muted: #4a6177;
+    --action: #075ea8;
+    --action-strong: #064c88;
+    --action-soft: rgb(7 94 168 / 0.13);
+    --primary: var(--action);
+    --primary-strong: var(--action-strong);
+    --primary-soft: var(--action-soft);
+    --title-accent: #075ea8;
+    --focus-ring: #075ea8;
+    --success: #087f4b;
+    --success-soft: rgb(8 127 75 / 0.12);
+    --risk: #9a5b00;
+    --risk-soft: rgb(154 91 0 / 0.12);
+    --danger: #b42318;
+    --danger-soft: rgb(180 35 24 / 0.11);
+    --shadow: 0 18px 44px rgb(23 34 29 / 0.1);
   }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-title-accent: var(--title-accent);
+  --font-sans: var(--font-instrument-sans);
+  --font-display: var(--font-space-grotesk);
 }
 
+* {
+  border-color: var(--border);
+}
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+@media (prefers-color-scheme: light) {
+  html {
+    color-scheme: light;
+  }
+}
 body {
+  min-width: 320px;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-instrument-sans), Arial, sans-serif;
 }
-
-::selection {
-  background: var(--primary);
-  color: #ffffff;
-}
-
 button,
 input,
 select,
 textarea {
   font: inherit;
+}
+button,
+[role="button"],
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--action);
+  color: #06111f;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

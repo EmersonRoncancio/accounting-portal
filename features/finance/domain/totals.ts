@@ -1,6 +1,7 @@
 export type ExpenseLike = {
   amountCents: number;
-  status: "pending" | "paid";
+  paidAmountCents?: number;
+  status: "pending" | "partial" | "paid";
 };
 
 export function calculateBudgetTotals(
@@ -13,7 +14,9 @@ export function calculateBudgetTotals(
   );
   const paidCents = expenses.reduce(
     (sum, expense) =>
-      sum + (expense.status === "paid" ? expense.amountCents : 0),
+      sum +
+      (expense.paidAmountCents ??
+        (expense.status === "paid" ? expense.amountCents : 0)),
     0,
   );
   const pendingCents = plannedCents - paidCents;
@@ -23,6 +26,8 @@ export function calculateBudgetTotals(
     plannedCents,
     paidCents,
     pendingCents,
+    unallocatedCents: incomeCents - plannedCents,
+    cashRemainingCents: incomeCents - paidCents,
     remainingCents: incomeCents - plannedCents,
   };
 }

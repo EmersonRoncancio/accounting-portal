@@ -1,4 +1,5 @@
 import { signOut } from "@/auth";
+import { Icon } from "@/features/ui/icons";
 
 export function SignOutButton() {
   return (
@@ -8,8 +9,8 @@ export function SignOutButton() {
         await signOut();
       }}
     >
-      <button className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--foreground)] transition hover:bg-[var(--surface-muted)]">
-        Cerrar sesión
+      <button className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-[var(--surface)] px-3 text-sm font-semibold transition hover:bg-[var(--surface-muted)]">
+        <Icon name="logout" /> Cerrar sesión
       </button>
     </form>
   );

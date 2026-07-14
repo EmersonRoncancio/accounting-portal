@@ -14,7 +14,7 @@ export async function getPurchases(userId: string) {
     .where(eq(plannedPurchases.userId, userId));
 }
 
-export async function createPurchase(input: {
+export function createPurchase(input: {
   userId: string;
   name: string;
   targetPriceCents: number;
@@ -30,7 +30,7 @@ export async function convertPurchaseToExpense(input: {
   budgetId: string;
   category: string;
 }) {
-  if (!(await userOwnsBudget(input.userId, input.budgetId))) return;
+  if (!(await userOwnsBudget(input.userId, input.budgetId))) return null;
 
   const db = getDb();
   const [purchase] = await db
@@ -48,6 +48,7 @@ export async function convertPurchaseToExpense(input: {
     .insert(plannedExpenses)
     .values({
       budgetId: input.budgetId,
+      userId: input.userId,
       category: input.category,
       concept: purchase.name,
       amountCents: purchase.targetPriceCents,
@@ -64,4 +65,5 @@ export async function convertPurchaseToExpense(input: {
         eq(plannedPurchases.userId, input.userId),
       ),
     );
+  return expense;
 }

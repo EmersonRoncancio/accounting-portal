@@ -18,6 +18,25 @@ describe("finance totals", () => {
       plannedCents: 150_000,
       paidCents: 100_000,
       pendingCents: 50_000,
+      unallocatedCents: 150_000,
+      cashRemainingCents: 200_000,
+      remainingCents: 150_000,
+    });
+  });
+
+  it("keeps allocation fixed while partial payments reduce cash exactly once", () => {
+    expect(
+      calculateBudgetTotals(300_000, [
+        { amountCents: 100_000, paidAmountCents: 40_000, status: "partial" },
+        { amountCents: 50_000, paidAmountCents: 0, status: "pending" },
+      ]),
+    ).toEqual({
+      incomeCents: 300_000,
+      plannedCents: 150_000,
+      paidCents: 40_000,
+      pendingCents: 110_000,
+      unallocatedCents: 150_000,
+      cashRemainingCents: 260_000,
       remainingCents: 150_000,
     });
   });
